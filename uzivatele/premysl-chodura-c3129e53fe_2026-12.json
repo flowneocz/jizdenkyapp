@@ -1,0 +1,25 @@
+{
+  "name": "Premysl Chodura",
+  "email": "email@email.cz",
+  "month": "2026-12",
+  "trips": [
+    {
+      "date": "2026-12-17",
+      "ticket_id": "single",
+      "ticket": "Single ticket",
+      "price": "35.00"
+    },
+    {
+      "date": "2026-12-16",
+      "ticket_id": "single",
+      "ticket": "Single ticket",
+      "price": "35.00"
+    },
+    {
+      "date": "2026-12-16",
+      "ticket_id": "single",
+      "ticket": "Single ticket",
+      "price": "35.00"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  { "id": "single", "name": "Single ticket", "price": "35.00" },
+  { "id": "day", "name": "Day pass", "price": "120.00" },
+  { "id": "train", "name": "Train ticket", "price": "245.00" }
+]

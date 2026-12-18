@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f5ef" />
+    <title>Trip Ledger</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Trip Ledger home">
+        <span class="brand-mark" aria-hidden="true">TL</span>
+        <span class="brand-name" id="brand-name">Trip Ledger</span>
+      </a>
+      <label class="language-picker">
+        <span id="language-label">Language</span>
+        <select id="language-select" aria-labelledby="language-label">
+          <option value="en">English</option>
+          <option value="cs">Čeština</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow" id="local-records">LOCAL TRAVEL RECORDS</p>
+          <h1 id="page-title">Trip Ledger</h1>
+        </div>
+        <p class="intro-copy" id="app-subtitle">
+          Business travel, neatly accounted for.
+        </p>
+      </section>
+
+      <nav class="tabs" aria-label="Main navigation" role="tablist">
+        <button
+          class="tab is-active"
+          id="entry-tab"
+          role="tab"
+          aria-selected="true"
+          aria-controls="entry-panel"
+          data-panel="entry-panel"
+        >
+          Record a trip
+        </button>
+        <button
+          class="tab"
+          id="report-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="report-panel"
+          data-panel="report-panel"
+          tabindex="-1"
+        >
+          Monthly report
+        </button>
+      </nav>
+
+      <section
+        class="panel is-visible"
+        id="entry-panel"
+        role="tabpanel"
+        aria-labelledby="entry-tab"
+      >
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow" id="entry-kicker">01 / TRIP ENTRY</p>
+            <h2 id="entry-heading">Add a business trip</h2>
+            <p id="entry-description">
+              Choose the travel date and ticket used.
+            </p>
+          </div>
+          <span class="heading-index" aria-hidden="true">01</span>
+        </div>
+        <form id="trip-form" class="trip-form">
+          <div class="field field-wide">
+            <label for="name" id="name-label">Full name</label>
+            <input
+              id="name"
+              name="name"
+              autocomplete="name"
+              maxlength="120"
+              required
+            />
+          </div>
+          <div class="field field-wide">
+            <label for="email" id="email-label">E-mail address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="trip-date" id="date-label">Travel date</label>
+            <input id="trip-date" name="date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="ticket" id="ticket-label">Ticket used</label>
+            <select id="ticket" name="ticket_id" required></select>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="save-trip">
+              Save trip <span aria-hidden="true">→</span>
+            </button>
+            <p
+              class="status-message"
+              id="entry-status"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </form>
+      </section>
+
+      <section
+        class="panel"
+        id="report-panel"
+        role="tabpanel"
+        aria-labelledby="report-tab"
+        hidden
+      >
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow" id="report-kicker">02 / MONTHLY EXPORT</p>
+            <h2 id="report-heading">Export a month</h2>
+            <p id="report-description">
+              Create a PDF summary from the saved trips.
+            </p>
+          </div>
+          <span class="heading-index" aria-hidden="true">02</span>
+        </div>
+        <form id="report-form" class="report-form">
+          <div class="field">
+            <label for="report-user" id="user-label">User</label>
+            <select id="report-user" required></select>
+          </div>
+          <div class="field">
+            <label for="report-month" id="month-label">Month</label>
+            <select id="report-month" required disabled></select>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="generate-report">
+              Generate PDF <span aria-hidden="true">↗</span>
+            </button>
+            <p
+              class="status-message"
+              id="report-status"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="records-section" aria-labelledby="recent-heading">
+        <div class="records-heading">
+          <div>
+            <p class="eyebrow" id="archive-kicker">YOUR LOCAL ARCHIVE</p>
+            <h2 id="recent-heading">Saved trips</h2>
+          </div>
+          <span class="record-count" id="record-count">0</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="trip-date-heading">Date</th>
+                <th id="trip-user-heading">User</th>
+                <th id="trip-ticket-heading">Ticket</th>
+                <th class="numeric" id="trip-price-heading">Price</th>
+              </tr>
+            </thead>
+            <tbody id="trip-list"></tbody>
+          </table>
+          <p class="empty-state" id="empty-state">No trips saved yet.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span id="footer-brand">TRIP LEDGER</span
+      ><span id="footer-local">LOCAL FILE STORAGE</span>
+    </footer>
+  </body>
+</html>

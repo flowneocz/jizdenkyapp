@@ -5,11 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f3f5ef" />
     <title>Trip Ledger</title>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='styles.css') }}"
-    />
-    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -79,44 +76,38 @@
         </div>
         <form id="trip-form" class="trip-form">
           <div class="field field-wide">
-            <label for="name" id="name-label">Full name</label>
-            <input
-              id="name"
-              name="name"
-              autocomplete="name"
-              maxlength="120"
-              required
-            />
-          </div>
-          <div class="field field-wide">
-            <label for="email" id="email-label">E-mail address</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              maxlength="254"
-              required
-            />
+            <label for="name" id="name-label">Employee</label>
+            <select id="name" name="email" required></select>
           </div>
           <div class="field">
             <label for="trip-date" id="date-label">Travel date</label>
             <input id="trip-date" name="date" type="date" required />
           </div>
           <div class="field">
-            <label for="ticket" id="ticket-label">Ticket used</label>
+            <label for="email" id="email-label">E-mail address</label>
+            <input id="email" type="email" readonly tabindex="-1" />
+          </div>
+          <div class="field">
+            <label for="department" id="department-label">Department</label>
+            <input id="department" readonly tabindex="-1" />
+          </div>
+          <div class="field field-wide">
+            <label for="ticket" id="ticket-label">Price of the trip</label>
             <select id="ticket" name="ticket_id" required></select>
+          </div>
+          <div class="field other-field" id="other-fields" hidden>
+            <label for="ticket-name" id="other-name-label">Ticket description</label>
+            <input id="ticket-name" name="ticket_name" maxlength="120" />
+          </div>
+          <div class="field other-field" id="other-price-field" hidden>
+            <label for="ticket-price" id="other-price-label">Price (CZK)</label>
+            <input id="ticket-price" name="price" inputmode="decimal" autocomplete="off" />
           </div>
           <div class="form-actions">
             <button class="primary-button" type="submit" id="save-trip">
               Save trip <span aria-hidden="true">→</span>
             </button>
-            <p
-              class="status-message"
-              id="entry-status"
-              role="status"
-              aria-live="polite"
-            ></p>
+            <p class="status-message" id="entry-status" role="status" aria-live="polite"></p>
           </div>
         </form>
       </section>
@@ -161,6 +152,33 @@
         </form>
       </section>
 
+      <section class="panel department-panel" id="department-panel" aria-labelledby="department-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow" id="department-kicker">03 / DEPARTMENT EXPORT</p>
+            <h2 id="department-heading">Department summary</h2>
+            <p id="department-description">Create a PDF with totals per employee for a whole department.</p>
+          </div>
+          <span class="heading-index" aria-hidden="true">03</span>
+        </div>
+        <form id="department-form" class="report-form">
+          <div class="field">
+            <label for="department-select" id="department-select-label">Department</label>
+            <select id="department-select" required></select>
+          </div>
+          <div class="field">
+            <label for="department-month" id="department-month-label">Month</label>
+            <select id="department-month" required></select>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="generate-department-report">
+              Generate department PDF <span aria-hidden="true">↗</span>
+            </button>
+            <p class="status-message" id="department-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
       <section class="records-section" aria-labelledby="recent-heading">
         <div class="records-heading">
           <div>
@@ -175,6 +193,7 @@
               <tr>
                 <th id="trip-date-heading">Date</th>
                 <th id="trip-user-heading">User</th>
+                <th id="trip-department-heading">Department</th>
                 <th id="trip-ticket-heading">Ticket</th>
                 <th class="numeric" id="trip-price-heading">Price</th>
               </tr>

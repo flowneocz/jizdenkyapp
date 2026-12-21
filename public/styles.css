@@ -406,3 +406,19 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
+/* --- v2 additions --- */
+.field input[readonly] {
+  background: #eef1ea;
+  color: #4f6058;
+  cursor: default;
+}
+.other-field[hidden] {
+  display: none;
+}
+.department-panel {
+  border-bottom: 0;
+}
+.status-message {
+  min-height: 1.2em;
+}

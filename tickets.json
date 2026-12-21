@@ -1,5 +1,4 @@
 [
-  { "id": "single", "name": "Single ticket", "price": "35.00" },
-  { "id": "day", "name": "Day pass", "price": "120.00" },
-  { "id": "train", "name": "Train ticket", "price": "245.00" }
+  { "id": "single", "name": "Single journey", "price": "72.00" },
+  { "id": "multiple", "name": "Multiple journeys", "price": "100.00" }
 ]

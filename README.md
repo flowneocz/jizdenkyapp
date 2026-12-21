@@ -1,16 +1,31 @@
 # Trip Ledger
 
-A small local Flask app for recording business-trip tickets and exporting a monthly PDF summary. It uses JSON files on disk and does not use a database.
+Records business-trip ticket costs per employee and exports PDF summaries. Runs on Netlify: static page + one serverless function, data in Netlify Blobs.
 
 ## Use
 
-Enter the user's name and e-mail, choose a travel date and ticket, then save. In Monthly report, choose a user and one of that user's months to download a PDF. Each export is also retained in `exporty/`.
+1. **Record a trip** – pick your name (e-mail and department are filled in automatically), the travel date and the price: *Single journey* (72 CZK), *Multiple journeys* (100 CZK) or *Other* (enter a description and a price).
+2. **Monthly report** – PDF with all trips of one employee in a month (name, e-mail, department).
+3. **Department summary** (main page) – choose a department and a month; the PDF lists each employee's trips count and total, the department total and the export date.
 
-## Local files
+Each saved trip contains: name, e-mail, department, day, month, full date, ticket name/description, price.
 
-- `uzivatele/`: one UTF-8 JSON file per user and month. User identity is keyed by a normalized name and a hash of the e-mail address; each trip stores the ticket name and price as used at the time of entry.
-- `exporty/`: generated PDFs named with the user's name, month, and total price.
-- `tickets.json`: editable ticket catalog. Each item has a unique `id`, display `name`, and decimal `price` string.
-- `translations.json`: editable `en` and `cs` interface and PDF labels. Add the same keys to each language when extending the UI.
+## Configuration files
 
-These are ordinary local files, so back up `uzivatele/` and `exporty/` as needed. This app is intended for use on the same trusted computer; it does not provide sign-in or multi-user access control.
+- `uzivatele/uzivatele.json` – list of employees `{ "name", "email", "department" }`. Edit and redeploy to change it.
+- `tickets.json` – fixed price options (`id`, `name`, `price`).
+- `translations.json` – English and Czech texts for the page and PDFs.
+
+## Develop
+
+```
+npm install
+npm test
+npx netlify dev --offline   # http://localhost:8888, uses a local Blobs sandbox
+```
+
+## Deploy to Netlify
+
+1. Push the repository to GitHub/GitLab and use *Add new site → Import an existing project* (build command: none, publish dir and functions are read from `netlify.toml`), or run `npx netlify deploy --prod`.
+2. No environment variables are needed; Netlify Blobs is configured automatically for functions.
+3. Note: there is no sign-in – anyone with the URL can record trips and download reports. Restrict access (e.g. password protection / site visitor access on a paid plan, or add authentication) if the data is sensitive.

@@ -18,7 +18,7 @@ function setup() {
   const store = {
     saveExport: async (n, b) => void exportsStore.set(n, b),
     listExports: async () => [...exportsStore].map(([name, bytes]) => ({ name, bytes })),
-    clearExports: async () => { const n = exportsStore.size; exportsStore.clear(); return n; },
+    deleteExports: async (names) => { names.forEach((n) => exportsStore.delete(n)); return names.length; },
     countExports: async () => exportsStore.size, list: async () => saved.map((t) => ({ ...t })), add: async (t) => void saved.push(t),
     remove: async (trips) => { for (const t of trips) saved.splice(saved.findIndex((x) => x.id === t.id), 1); },
   };
@@ -183,7 +183,8 @@ test("exports are archived; backup returns a ZIP; delete clears the archive", as
   assert.equal(zip.subarray(0, 2).toString(), "PK");
   const { unzipSync } = await import("fflate");
   assert.deepEqual(Object.keys(unzipSync(new Uint8Array(zip))).sort(), [...exportsStore.keys()].sort());
-  assert.equal((await (await call("POST", "/api/exports/delete")).json()).count, 2);
+  assert.equal((await call("POST", "/api/exports/delete")).status, 400); // a month is required
+  assert.equal((await (await call("POST", "/api/exports/delete", { month: "2026-11" })).json()).count, 2);
   assert.equal((await call("POST", "/api/exports/backup")).status, 404);
   // password is required
   const noAuth = await createHandler({ store: { countExports: async () => 0 }, users, tickets, translations, getDeletePassword: () => "x" })(
@@ -207,4 +208,17 @@ test("backup can be limited to one month", async () => {
   assert.match(names[0], /_2026-11_/);
   assert.equal((await call("POST", "/api/exports/backup", { month: "2025-01" })).status, 404);
   assert.equal((await call("POST", "/api/exports/backup", { month: "bad" })).status, 400);
+});
+
+test("exports can be deleted for one month only", async () => {
+  const { call, exportsStore } = setup();
+  await call("POST", "/api/trips", trip({ date: "2026-11-04" }));
+  await call("POST", "/api/trips", trip({ date: "2026-12-04" }));
+  await call("POST", "/api/reports/user", { email: "johndoe@email.com", month: "2026-11" });
+  await call("POST", "/api/reports/user", { email: "johndoe@email.com", month: "2026-12" });
+  const res = await call("POST", "/api/exports/delete", { month: "2026-11" });
+  assert.equal((await res.json()).count, 1);
+  assert.deepEqual([...exportsStore.keys()].map((k) => k.match(/_(\d{4}-\d{2})_/)[1]), ["2026-12"]);
+  assert.equal((await call("POST", "/api/exports/delete", { month: "2026-11" })).status, 404);
+  assert.equal((await call("POST", "/api/exports/delete", { month: "x" })).status, 400);
 });

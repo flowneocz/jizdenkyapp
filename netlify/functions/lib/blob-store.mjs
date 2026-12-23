@@ -39,10 +39,9 @@ export function createBlobStore() {
       }
       return files;
     },
-    async clearExports() {
-      const { blobs: entries } = await exports_.list();
-      await Promise.all(entries.map((entry) => exports_.delete(entry.key)));
-      return entries.length;
+    async deleteExports(names) {
+      await Promise.all(names.map((name) => exports_.delete(name)));
+      return names.length;
     },
     async countExports() {
       return (await exports_.list()).blobs.length;

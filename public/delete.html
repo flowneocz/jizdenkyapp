@@ -117,10 +117,13 @@
           <button class="primary-button" type="button" id="backup-month-button">Backup of month</button>
         </div>
         <div class="form-actions button-row">
-          <button class="primary-button" type="button" id="backup-button">Backup</button>
-          <button class="primary-button danger" type="button" id="exports-delete">Delete all exported PDFs</button>
-          <p class="status-message" id="exports-status" role="status" aria-live="polite"></p>
+          <div class="field backup-month">
+            <label for="delete-month-select" id="delete-exports-month-label">Month</label>
+            <select id="delete-month-select"></select>
+          </div>
+          <button class="primary-button danger" type="button" id="exports-delete">Delete PDFs of month</button>
         </div>
+        <p class="status-message" id="exports-status" role="status" aria-live="polite"></p>
       </section>
       </div>
     </main>

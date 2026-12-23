@@ -22,10 +22,10 @@ const labels = {
   "logout": "delete_logout",
   "exports-heading": "exports_heading",
   "exports-description": "exports_description",
-  "backup-button": "backup_button",
   "backup-month-button": "backup_month_button",
   "backup-month-label": "exports_month_label",
   "exports-delete": "delete_exports_button",
+  "delete-exports-month-label": "exports_month_label",
   "page-title": "delete_page_title",
   "page-description": "delete_page_description",
   "delete-user-heading": "delete_user_heading",
@@ -150,11 +150,13 @@ async function refreshExportCount() {
     const result = await (await exportsApi("/api/exports/count")).json();
     exportCount = result.count;
     exportMonths = result.months;
-    fill(
-      $("#backup-month-select"),
-      exportMonths.map((item) => [item.month, `${item.month} (${item.count})`]),
-      text("select_month"),
-    );
+    for (const id of ["#backup-month-select", "#delete-month-select"]) {
+      fill(
+        $(id),
+        exportMonths.map((item) => [item.month, `${item.month} (${item.count})`]),
+        text("select_month"),
+      );
+    }
     $("#exports-count").textContent = text("exports_count", { count: exportCount });
   } catch (error) {
     setStatus($("#exports-status"), text(error.message), true);
@@ -180,7 +182,6 @@ async function downloadBackup(month) {
   }
 }
 
-$("#backup-button").addEventListener("click", () => downloadBackup());
 $("#backup-month-button").addEventListener("click", () => {
   const month = $("#backup-month-select").value;
   if (!month) return setStatus($("#exports-status"), text("invalid_report_selection"), true);
@@ -190,9 +191,12 @@ $("#backup-month-button").addEventListener("click", () => {
 $("#exports-delete").addEventListener("click", async () => {
   const status = $("#exports-status");
   setStatus(status, "");
-  if (!window.confirm(text("delete_exports_confirm", { count: exportCount }))) return;
+  const month = $("#delete-month-select").value;
+  if (!month) return setStatus(status, text("invalid_report_selection"), true);
+  const count = exportMonths.find((item) => item.month === month)?.count ?? 0;
+  if (!window.confirm(text("delete_exports_confirm", { count, month }))) return;
   try {
-    const result = await (await exportsApi("/api/exports/delete")).json();
+    const result = await (await exportsApi("/api/exports/delete", { month })).json();
     await refreshExportCount();
     setStatus(status, text("deleted_message", { count: result.count }));
   } catch (error) {

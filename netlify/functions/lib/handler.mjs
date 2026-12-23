@@ -142,7 +142,13 @@ export function createHandler({
           const zip = zipSync(Object.fromEntries(files.map((file) => [file.name, file.bytes])));
           return fileResponse(zip, `exporty-backup_${month || todayInPrague()}.zip`, "application/zip");
         }
-        if (route === "/api/exports/delete") return json({ message: "deleted_message", count: await store.clearExports() });
+        if (route === "/api/exports/delete") {
+          const month = String((await body()).month ?? "");
+          if (!validMonth(month)) return json({ error: "invalid_report_selection" }, 400);
+          const names = (await store.listExports()).map((file) => file.name).filter((name) => exportMonth(name) === month);
+          if (!names.length) return json({ error: "no_exports" }, 404);
+          return json({ message: "deleted_message", count: await store.deleteExports(names) });
+        }
       }
 
       if (request.method === "POST" && route === "/api/trips/delete") {

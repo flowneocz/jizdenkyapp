@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="cs">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -99,6 +99,28 @@
             <p class="status-message" id="month-status" role="status" aria-live="polite"></p>
           </div>
         </form>
+      </section>
+      <section class="panel" aria-labelledby="exports-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="exports-heading">Exported PDFs</h2>
+            <p id="exports-description">Back up all exported PDFs as one ZIP file, or remove them from storage.</p>
+          </div>
+          <span class="heading-index" aria-hidden="true">03</span>
+        </div>
+        <p id="exports-count" class="exports-count"></p>
+        <div class="form-actions button-row">
+          <div class="field backup-month">
+            <label for="backup-month-select" id="backup-month-label">Month</label>
+            <select id="backup-month-select"></select>
+          </div>
+          <button class="primary-button" type="button" id="backup-month-button">Backup of month</button>
+        </div>
+        <div class="form-actions button-row">
+          <button class="primary-button" type="button" id="backup-button">Backup</button>
+          <button class="primary-button danger" type="button" id="exports-delete">Delete all exported PDFs</button>
+          <p class="status-message" id="exports-status" role="status" aria-live="polite"></p>
+        </div>
       </section>
       </div>
     </main>

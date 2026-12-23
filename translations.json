@@ -80,7 +80,17 @@
     "delete_login_button": "Sign in",
     "delete_logout": "Sign out",
     "invalid_password": "Wrong password.",
-    "delete_not_configured": "Deleting is disabled: no password is set on the server."
+    "delete_not_configured": "Deleting is disabled: no password is set on the server.",
+    "exports_heading": "Exported PDFs",
+    "exports_description": "Back up all exported PDFs as one ZIP file, or remove them from storage.",
+    "exports_count": "Stored PDFs: {count}",
+    "backup_button": "Backup",
+    "delete_exports_button": "Delete all exported PDFs",
+    "delete_exports_confirm": "Delete all {count} exported PDF(s) from storage? This cannot be undone.",
+    "backup_ready": "Backup downloaded.",
+    "no_exports": "There are no exported PDFs yet.",
+    "backup_month_button": "Backup of month",
+    "exports_month_label": "Month"
   },
   "cs": {
     "app_title": "Kniha pracovních cest",
@@ -163,6 +173,16 @@
     "delete_login_button": "Přihlásit",
     "delete_logout": "Odhlásit",
     "invalid_password": "Nesprávné heslo.",
-    "delete_not_configured": "Mazání je vypnuté: na serveru není nastavené heslo."
+    "delete_not_configured": "Mazání je vypnuté: na serveru není nastavené heslo.",
+    "exports_heading": "Exportovaná PDF",
+    "exports_description": "Zálohujte všechna exportovaná PDF do jednoho ZIP souboru, nebo je z úložiště smažte.",
+    "exports_count": "Uložených PDF: {count}",
+    "backup_button": "Záloha",
+    "delete_exports_button": "Smazat všechna exportovaná PDF",
+    "delete_exports_confirm": "Smazat všechna exportovaná PDF z úložiště (počet: {count})? Akci nelze vrátit zpět.",
+    "backup_ready": "Záloha byla stažena.",
+    "no_exports": "Zatím nejsou žádná exportovaná PDF.",
+    "backup_month_button": "Záloha měsíce",
+    "exports_month_label": "Měsíc"
   }
 }

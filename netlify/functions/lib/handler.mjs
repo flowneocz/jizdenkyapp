@@ -1,3 +1,4 @@
+import { zipSync } from "fflate";
 import { createHash, timingSafeEqual } from "node:crypto";
 import {
   buildReportOptions, buildTrip, departmentSummary, formatCents, sumCents,
@@ -15,10 +16,10 @@ const slug = (value) =>
   String(value).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-")
     .replace(/^-|-$/g, "").toLowerCase() || "export";
 
-const pdfResponse = (bytes, filename) =>
+const fileResponse = (bytes, filename, type = "application/pdf") =>
   new Response(bytes, {
     headers: {
-      "Content-Type": "application/pdf",
+      "Content-Type": type,
       "Content-Disposition": `attachment; filename="${filename}"`,
       "Cache-Control": "no-store",
     },
@@ -35,6 +36,16 @@ export function createHandler({
   store, users, tickets, translations,
   getDeletePassword = () => process.env.DELETE_PASSWORD,
 }) {
+  /** Keeps a copy of every export (the "exporty" archive) and returns it as a download. */
+  async function exportPdf(bytes, filename) {
+    try {
+      await store.saveExport(filename, bytes);
+    } catch (error) {
+      console.error("Could not archive export", error); // the download itself must still work
+    }
+    return fileResponse(bytes, filename);
+  }
+
   const digest = (value) => createHash("sha256").update(String(value)).digest();
 
   /** null = allowed, otherwise the error Response. Fails closed when no password is configured. */
@@ -88,7 +99,7 @@ export function createHandler({
           month, user, totalCents,
           trips: trips.map((trip) => ({ ...trip, ticket: ticketLabel(trip, tickets, lang) })), exportDate: displayDate(todayInPrague()),
         });
-        return pdfResponse(bytes, `${slug(user.name)}_${month}_${formatCents(totalCents).replace(".", "-")}.pdf`);
+        return await exportPdf(bytes, `${slug(user.name)}_${month}_${formatCents(totalCents).replace(".", "-")}.pdf`);
       }
 
       if (request.method === "POST" && route === "/api/reports/department") {
@@ -102,11 +113,36 @@ export function createHandler({
           text: translations[pickLanguage(translations, payload.language)],
           department, month, summary, exportDate: displayDate(todayInPrague()),
         });
-        return pdfResponse(bytes, `${slug(department)}_${month}_${formatCents(summary.totalCents).replace(".", "-")}.pdf`);
+        return await exportPdf(bytes, `${slug(department)}_${month}_${formatCents(summary.totalCents).replace(".", "-")}.pdf`);
       }
 
       if (request.method === "POST" && route === "/api/delete/login") {
         return (await checkDeleteAccess(request)) ?? json({ message: "ok" });
+      }
+
+      if (request.method === "POST" && route.startsWith("/api/exports/")) {
+        const denied = await checkDeleteAccess(request);
+        if (denied) return denied;
+        const exportMonth = (name) => name.match(/_(\d{4}-\d{2})_/)?.[1];
+        if (route === "/api/exports/count") {
+          const names = (await store.listExports()).map((file) => file.name);
+          const perMonth = new Map();
+          for (const name of names) {
+            const month = exportMonth(name);
+            if (month) perMonth.set(month, (perMonth.get(month) ?? 0) + 1);
+          }
+          const months = [...perMonth].sort().reverse().map(([month, count]) => ({ month, count }));
+          return json({ count: names.length, months });
+        }
+        if (route === "/api/exports/backup") {
+          const month = String((await body()).month ?? "");
+          if (month && !validMonth(month)) return json({ error: "invalid_report_selection" }, 400);
+          const files = (await store.listExports()).filter((file) => !month || exportMonth(file.name) === month);
+          if (!files.length) return json({ error: "no_exports" }, 404);
+          const zip = zipSync(Object.fromEntries(files.map((file) => [file.name, file.bytes])));
+          return fileResponse(zip, `exporty-backup_${month || todayInPrague()}.zip`, "application/zip");
+        }
+        if (route === "/api/exports/delete") return json({ message: "deleted_message", count: await store.clearExports() });
       }
 
       if (request.method === "POST" && route === "/api/trips/delete") {

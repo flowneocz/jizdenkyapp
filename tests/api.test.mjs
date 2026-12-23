@@ -14,7 +14,12 @@ const translations = read("../translations.json");
 
 function setup() {
   const saved = [];
-  const store = { list: async () => saved.map((t) => ({ ...t })), add: async (t) => void saved.push(t),
+  const exportsStore = new Map();
+  const store = {
+    saveExport: async (n, b) => void exportsStore.set(n, b),
+    listExports: async () => [...exportsStore].map(([name, bytes]) => ({ name, bytes })),
+    clearExports: async () => { const n = exportsStore.size; exportsStore.clear(); return n; },
+    countExports: async () => exportsStore.size, list: async () => saved.map((t) => ({ ...t })), add: async (t) => void saved.push(t),
     remove: async (trips) => { for (const t of trips) saved.splice(saved.findIndex((x) => x.id === t.id), 1); },
   };
   const handler = createHandler({ store, users, tickets, translations, getDeletePassword: () => "secret" });
@@ -23,7 +28,7 @@ function setup() {
       method, headers: { "content-type": "application/json", "x-delete-password": "secret" },
       body: payload ? JSON.stringify(payload) : undefined,
     }));
-  return { saved, call };
+  return { saved, call, exportsStore };
 }
 
 const trip = (over = {}) => ({ email: "johndoe@email.com", date: "2026-11-04", ticket_id: "single", ...over });
@@ -163,4 +168,43 @@ test("delete endpoints require the password and fail closed without one", async 
   assert.equal((await make(undefined)(req("/api/trips/delete", "anything"))).status, 503);
   assert.equal((await make("secret")(req("/api/trips/delete", "secret"))).status, 200);
   assert.equal(saved.length, 0);
+});
+
+test("exports are archived; backup returns a ZIP; delete clears the archive", async () => {
+  const { call, exportsStore } = setup();
+  await call("POST", "/api/trips", trip());
+  await call("POST", "/api/reports/user", { email: "johndoe@email.com", month: "2026-11" });
+  await call("POST", "/api/reports/department", { department: "Department of Health", month: "2026-11" });
+  assert.equal(exportsStore.size, 2);
+  assert.equal((await (await call("POST", "/api/exports/count")).json()).count, 2);
+  const zipRes = await call("POST", "/api/exports/backup");
+  assert.equal(zipRes.headers.get("content-type"), "application/zip");
+  const zip = Buffer.from(await zipRes.arrayBuffer());
+  assert.equal(zip.subarray(0, 2).toString(), "PK");
+  const { unzipSync } = await import("fflate");
+  assert.deepEqual(Object.keys(unzipSync(new Uint8Array(zip))).sort(), [...exportsStore.keys()].sort());
+  assert.equal((await (await call("POST", "/api/exports/delete")).json()).count, 2);
+  assert.equal((await call("POST", "/api/exports/backup")).status, 404);
+  // password is required
+  const noAuth = await createHandler({ store: { countExports: async () => 0 }, users, tickets, translations, getDeletePassword: () => "x" })(
+    new Request("http://localhost/api/exports/count", { method: "POST" }));
+  assert.equal(noAuth.status, 401);
+});
+
+test("backup can be limited to one month", async () => {
+  const { call } = setup();
+  await call("POST", "/api/trips", trip({ date: "2026-11-04" }));
+  await call("POST", "/api/trips", trip({ date: "2026-12-04" }));
+  await call("POST", "/api/reports/user", { email: "johndoe@email.com", month: "2026-11" });
+  await call("POST", "/api/reports/user", { email: "johndoe@email.com", month: "2026-12" });
+  const info = await (await call("POST", "/api/exports/count")).json();
+  assert.deepEqual(info.months, [{ month: "2026-12", count: 1 }, { month: "2026-11", count: 1 }]);
+  const res = await call("POST", "/api/exports/backup", { month: "2026-11" });
+  assert.match(res.headers.get("content-disposition"), /exporty-backup_2026-11\.zip/);
+  const { unzipSync } = await import("fflate");
+  const names = Object.keys(unzipSync(new Uint8Array(await res.arrayBuffer())));
+  assert.equal(names.length, 1);
+  assert.match(names[0], /_2026-11_/);
+  assert.equal((await call("POST", "/api/exports/backup", { month: "2025-01" })).status, 404);
+  assert.equal((await call("POST", "/api/exports/backup", { month: "bad" })).status, 400);
 });

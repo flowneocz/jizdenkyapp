@@ -12,9 +12,9 @@ const departmentMonthSelect = $("#department-month");
 const OTHER = "other";
 
 let state;
-let language = "en";
+let language = "cs"; // Czech is the default
 try {
-  language = localStorage.getItem("trip-ledger-language") || "en";
+  language = localStorage.getItem("trip-ledger-language") || "cs";
 } catch {
   /* storage can be blocked; English is fine */
 }
@@ -115,8 +115,22 @@ function applyLanguage() {
   populateAll();
 }
 
+/** "John Doe" -> surname "Doe", first name "John" (the last word is taken as the surname). */
+function splitName(fullName) {
+  const parts = fullName.trim().split(/\s+/);
+  const surname = parts.length > 1 ? parts.pop() : parts[0];
+  return { surname, first: parts.join(" ") };
+}
+
 function populateAll() {
-  fillSelect(nameSelect, state.users.map((user) => [user.email, user.name]), text("select_name"));
+  fillSelect(
+    nameSelect,
+    [...state.users]
+      .map((user) => ({ ...user, ...splitName(user.name) }))
+      .sort((a, b) => a.surname.localeCompare(b.surname, "cs") || a.first.localeCompare(b.first, "cs"))
+      .map((user) => [user.email, `${user.surname}, ${user.first} (${user.department})`]),
+    text("select_name"),
+  );
   fillSelect(
     ticketSelect,
     [

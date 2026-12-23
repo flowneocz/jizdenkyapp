@@ -4,9 +4,9 @@ const userMonth = $("#user-month");
 const monthSelect = $("#month-select");
 let state;
 let password = "";
-let language = "en";
+let language = "cs"; // Czech is the default
 try {
-  language = localStorage.getItem("trip-ledger-language") || "en";
+  language = localStorage.getItem("trip-ledger-language") || "cs";
 } catch {
   /* ignore blocked storage */
 }
@@ -20,6 +20,12 @@ const labels = {
   "password-label": "delete_password_label",
   "login-button": "delete_login_button",
   "logout": "delete_logout",
+  "exports-heading": "exports_heading",
+  "exports-description": "exports_description",
+  "backup-button": "backup_button",
+  "backup-month-button": "backup_month_button",
+  "backup-month-label": "exports_month_label",
+  "exports-delete": "delete_exports_button",
   "page-title": "delete_page_title",
   "page-description": "delete_page_description",
   "delete-user-heading": "delete_user_heading",
@@ -57,6 +63,7 @@ function populate() {
   fill(userSelect, state.reportUsers.map((user) => [user.email, user.name]), text("select_user"));
   fill(monthSelect, state.months.map((month) => [month, month]), text("select_month"));
   populateUserMonths();
+  if (password) $("#exports-count").textContent = text("exports_count", { count: exportCount });
 }
 
 function populateUserMonths() {
@@ -121,6 +128,78 @@ $("#month-form").addEventListener("submit", (event) => {
   remove({ month }, $("#month-status"), "delete_month_confirm", { month, count });
 });
 
+let exportCount = 0;
+let exportMonths = [];
+
+async function exportsApi(path, payload) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "x-delete-password": password, "Content-Type": "application/json" },
+    body: JSON.stringify(payload ?? {}),
+  });
+  if (!response.ok) {
+    if (response.status === 401) signOut();
+    const result = await response.json().catch(() => ({}));
+    throw new Error(result.error || "generic_error");
+  }
+  return response;
+}
+
+async function refreshExportCount() {
+  try {
+    const result = await (await exportsApi("/api/exports/count")).json();
+    exportCount = result.count;
+    exportMonths = result.months;
+    fill(
+      $("#backup-month-select"),
+      exportMonths.map((item) => [item.month, `${item.month} (${item.count})`]),
+      text("select_month"),
+    );
+    $("#exports-count").textContent = text("exports_count", { count: exportCount });
+  } catch (error) {
+    setStatus($("#exports-status"), text(error.message), true);
+  }
+}
+
+async function downloadBackup(month) {
+  const status = $("#exports-status");
+  setStatus(status, "");
+  try {
+    const response = await exportsApi("/api/exports/backup", month ? { month } : {});
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = (response.headers.get("Content-Disposition") || "").match(/filename="?([^";]+)"?/i)?.[1] || "exporty-backup.zip";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    setStatus(status, text("backup_ready"));
+  } catch (error) {
+    setStatus(status, text(error.message), true);
+  }
+}
+
+$("#backup-button").addEventListener("click", () => downloadBackup());
+$("#backup-month-button").addEventListener("click", () => {
+  const month = $("#backup-month-select").value;
+  if (!month) return setStatus($("#exports-status"), text("invalid_report_selection"), true);
+  downloadBackup(month);
+});
+
+$("#exports-delete").addEventListener("click", async () => {
+  const status = $("#exports-status");
+  setStatus(status, "");
+  if (!window.confirm(text("delete_exports_confirm", { count: exportCount }))) return;
+  try {
+    const result = await (await exportsApi("/api/exports/delete")).json();
+    await refreshExportCount();
+    setStatus(status, text("deleted_message", { count: result.count }));
+  } catch (error) {
+    setStatus(status, text(error.message), true);
+  }
+});
+
 function signOut() {
   password = "";
   try {
@@ -150,6 +229,7 @@ async function signIn(candidate, status) {
     $("#login-panel").hidden = true;
     $("#delete-area").hidden = false;
     await load();
+    await refreshExportCount();
     return true;
   } catch (error) {
     if (state) setStatus(status, text(error.message), true);

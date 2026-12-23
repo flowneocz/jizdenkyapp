@@ -449,3 +449,19 @@ footer {
 #delete-area[hidden] {
   display: none;
 }
+.exports-count {
+  margin: 0 0 16px;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.button-row {
+  flex-wrap: wrap;
+}
+.backup-month {
+  min-width: 190px;
+  margin-bottom: 14px;
+}
+.backup-month + .primary-button {
+  align-self: flex-end;
+  margin-bottom: 14px;
+}

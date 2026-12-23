@@ -22,5 +22,8 @@ export function createBlobStore() {
     async add(trip) {
       await blobs.setJSON(`${PREFIX}${trip.month}/${trip.id}`, trip);
     },
+    async remove(trips) {
+      await Promise.all(trips.map((trip) => blobs.delete(`${PREFIX}${trip.month}/${trip.id}`)));
+    },
   };
 }

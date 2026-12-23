@@ -147,7 +147,7 @@ export async function buildUserReportPdf({ text, month, user, trips, totalCents,
       { label: text.ticket_label_pdf, width: 270 },
       { label: text.price_label, width: 138, align: "right" },
     ],
-    trips.map((trip) => [trip.date, trip.ticket, czk(Math.round(Number(trip.price) * 100))]),
+    trips.map((trip) => [trip.date.split("-").reverse().join("."), trip.ticket, czk(Math.round(Number(trip.price) * 100))]),
     ["", text.total_label, czk(totalCents)],
   );
   sheet.gap(10);

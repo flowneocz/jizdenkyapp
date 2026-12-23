@@ -51,7 +51,7 @@ export function buildTrip(payload, { users, tickets, now = new Date() }) {
   } else {
     const ticket = tickets.find((item) => item.id === ticketId);
     if (!ticket) return { error: "invalid_ticket" };
-    ticketName = ticket.name;
+    ticketName = typeof ticket.name === "string" ? ticket.name : ticket.name.en;
     cents = parsePriceToCents(ticket.price);
   }
 
@@ -64,6 +64,7 @@ export function buildTrip(payload, { users, tickets, now = new Date() }) {
       date,
       day: Number(date.slice(8, 10)),
       month: date.slice(0, 7),
+      ticket_id: ticketId,
       ticket: ticketName,
       price: formatCents(cents),
       createdAt: now.toISOString(),
@@ -122,4 +123,15 @@ export function departmentSummary(trips, department, month) {
 
 export function sumCents(trips) {
   return trips.reduce((sum, trip) => sum + cents(trip), 0);
+}
+
+/** Ticket label in the requested language; custom ("other") tickets keep their own description. */
+export function ticketLabel(trip, tickets, language) {
+  const ticket = tickets.find((item) => item.id === trip.ticket_id);
+  if (!ticket || typeof ticket.name === "string") return trip.ticket;
+  return ticket.name[language] || ticket.name.en || trip.ticket;
+}
+
+export function userMonthCount(trips, email, month) {
+  return userMonthTrips(trips, email, month).length;
 }

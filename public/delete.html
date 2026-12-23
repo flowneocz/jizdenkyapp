@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f3f5ef" />
+    <title>Delete business trips</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/delete.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Trip Ledger home">
+        <span class="brand-mark" aria-hidden="true">TL</span>
+        <span class="brand-name" id="brand-name">Trip Ledger</span>
+      </a>
+      <label class="language-picker">
+        <span id="language-label">Language</span>
+        <select id="language-select" aria-labelledby="language-label">
+          <option value="en">English</option>
+          <option value="cs">Čeština</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><a href="/" id="back-link">← Back to the app</a></p>
+          <h1 id="page-title">Delete business trips</h1>
+        </div>
+        <p class="intro-copy" id="page-description">
+          Permanently remove saved business trips. This cannot be undone.
+        </p>
+      </section>
+
+      <section class="panel" id="login-panel" aria-labelledby="login-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="login-heading">Restricted area</h2>
+            <p id="login-description">Enter the password to manage and delete trips.</p>
+          </div>
+          <span class="heading-index" aria-hidden="true">🔒</span>
+        </div>
+        <form id="login-form" class="report-form">
+          <div class="field">
+            <label for="password" id="password-label">Password</label>
+            <input id="password" type="password" autocomplete="current-password" required />
+          </div>
+          <div></div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="login-button">Sign in</button>
+            <p class="status-message" id="login-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <div id="delete-area" hidden>
+      <p class="logout-row"><button type="button" class="link-button" id="logout">Sign out</button></p>
+      <section class="panel" aria-labelledby="delete-user-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="delete-user-heading">Delete trips of one user</h2>
+          </div>
+          <span class="heading-index" aria-hidden="true">01</span>
+        </div>
+        <form id="user-form" class="report-form">
+          <div class="field">
+            <label for="user-select" id="user-label">User</label>
+            <select id="user-select" required></select>
+          </div>
+          <div class="field">
+            <label for="user-month" id="user-month-label">Month</label>
+            <select id="user-month" required disabled></select>
+          </div>
+          <div class="form-actions">
+            <button class="primary-button danger" type="submit" id="user-delete">Delete</button>
+            <p class="status-message" id="user-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="delete-month-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="delete-month-heading">Delete all trips in a month</h2>
+          </div>
+          <span class="heading-index" aria-hidden="true">02</span>
+        </div>
+        <form id="month-form" class="report-form">
+          <div class="field">
+            <label for="month-select" id="month-label">Month</label>
+            <select id="month-select" required></select>
+          </div>
+          <div></div>
+          <div class="form-actions">
+            <button class="primary-button danger" type="submit" id="month-delete">Delete</button>
+            <p class="status-message" id="month-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+      </div>
+    </main>
+  </body>
+</html>

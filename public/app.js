@@ -33,6 +33,7 @@ const labels = {
   "footer-local": "footer_local",
   "entry-tab": "entry_tab",
   "report-tab": "report_tab",
+  "department-tab": "department_tab",
   "entry-heading": "entry_heading",
   "entry-description": "entry_description",
   "name-label": "name_label",
@@ -69,6 +70,16 @@ function text(key) {
 function setStatus(element, message, isError = false) {
   element.textContent = message;
   element.classList.toggle("is-error", isError);
+}
+
+function ticketName(ticket) {
+  return typeof ticket.name === "string" ? ticket.name : ticket.name[language] || ticket.name.en;
+}
+
+/** Fixed tickets are shown in the current language; "other" tickets keep their own description. */
+function tripTicket(trip) {
+  const ticket = state.tickets.find((item) => item.id === trip.ticket_id);
+  return ticket ? ticketName(ticket) : trip.ticket;
 }
 
 function option(value, label) {
@@ -109,7 +120,7 @@ function populateAll() {
   fillSelect(
     ticketSelect,
     [
-      ...state.tickets.map((t) => [t.id, `${t.name} · ${Number(t.price).toFixed(0)} CZK`]),
+      ...state.tickets.map((t) => [t.id, `${ticketName(t)} · ${Number(t.price).toFixed(0)} CZK`]),
       [OTHER, text("ticket_other")],
     ],
   );
@@ -147,7 +158,7 @@ function renderTrips() {
   tbody.replaceChildren();
   for (const trip of state.trips.slice(0, 12)) {
     const row = document.createElement("tr");
-    for (const value of [trip.date, trip.name, trip.department, trip.ticket, `${Number(trip.price).toFixed(2)} CZK`]) {
+    for (const value of [trip.date, trip.name, trip.department, tripTicket(trip), `${Number(trip.price).toFixed(2)} CZK`]) {
       const cell = document.createElement("td");
       cell.textContent = value;
       row.append(cell);
@@ -213,6 +224,8 @@ document.querySelectorAll(".tab").forEach((tab) => {
       panel.hidden = !active;
       panel.classList.toggle("is-visible", active);
     });
+    // The saved-trips list belongs to the first two tabs only.
+    $("#records-section").hidden = tab.dataset.panel === "department-panel";
   });
   tab.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {

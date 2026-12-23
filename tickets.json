@@ -1,4 +1,18 @@
 [
-  { "id": "single", "name": "Single journey", "price": "72.00" },
-  { "id": "multiple", "name": "Multiple journeys", "price": "100.00" }
+  {
+    "id": "single",
+    "name": {
+      "en": "One journey",
+      "cs": "Jedna cesta"
+    },
+    "price": "72.00"
+  },
+  {
+    "id": "multiple",
+    "name": {
+      "en": "Two and more journeys",
+      "cs": "2 a více cest"
+    },
+    "price": "100.00"
+  }
 ]

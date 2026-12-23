@@ -422,3 +422,30 @@ footer {
 .status-message {
   min-height: 1.2em;
 }
+.records-section[hidden] {
+  display: none;
+}
+.department-panel {
+  border-bottom: 1px solid var(--line);
+}
+.primary-button.danger {
+  background: var(--coral);
+}
+.eyebrow a {
+  color: inherit;
+  text-decoration: none;
+}
+.link-button {
+  border: 0;
+  background: none;
+  color: var(--green);
+  text-decoration: underline;
+  padding: 0;
+}
+.logout-row {
+  margin: 18px 0 0;
+  text-align: right;
+}
+#delete-area[hidden] {
+  display: none;
+}

@@ -14,11 +14,13 @@ const translations = read("../translations.json");
 
 function setup() {
   const saved = [];
-  const store = { list: async () => saved.map((t) => ({ ...t })), add: async (t) => void saved.push(t) };
-  const handler = createHandler({ store, users, tickets, translations });
+  const store = { list: async () => saved.map((t) => ({ ...t })), add: async (t) => void saved.push(t),
+    remove: async (trips) => { for (const t of trips) saved.splice(saved.findIndex((x) => x.id === t.id), 1); },
+  };
+  const handler = createHandler({ store, users, tickets, translations, getDeletePassword: () => "secret" });
   const call = (method, path, payload) =>
     handler(new Request(`http://localhost${path}`, {
-      method, headers: { "content-type": "application/json" },
+      method, headers: { "content-type": "application/json", "x-delete-password": "secret" },
       body: payload ? JSON.stringify(payload) : undefined,
     }));
   return { saved, call };
@@ -33,9 +35,9 @@ test("saves a fixed-price trip with user data from the user list", async () => {
   assert.deepEqual(
     { ...saved[0], id: undefined, createdAt: undefined },
     {
-      id: undefined, createdAt: undefined, name: "John Doe", email: "johndoe@email.com",
+      id: undefined, createdAt: undefined, ticket_id: "single", name: "John Doe", email: "johndoe@email.com",
       department: "Department of Health", date: "2026-11-04", day: 4, month: "2026-11",
-      ticket: "Single journey", price: "72.00",
+      ticket: tickets.find((t) => t.id === "single").name.en, price: "72.00",
     },
   );
 });
@@ -83,7 +85,7 @@ test("bootstrap lists departments and months from saved trips", async () => {
   assert.deepEqual(data.departments, ["Department of Health", "Oddělení financí"]);
   assert.deepEqual(data.months, ["2026-12", "2026-11"]);
   assert.equal(data.reportUsers.length, 2);
-  assert.equal(data.users.length, 2);
+  assert.equal(data.users.length, users.length);
 });
 
 test("exports user and department PDFs", async () => {
@@ -110,4 +112,55 @@ test("exports user and department PDFs", async () => {
   assert.equal(empty.status, 404);
   const bad = await call("POST", "/api/reports/department", { department: "", month: "x" });
   assert.equal(bad.status, 400);
+});
+
+test("tickets have editable translations, shown by language in the PDF", async () => {
+  const { call } = setup();
+  await call("POST", "/api/trips", trip());
+  const res = await call("POST", "/api/reports/user", { email: "johndoe@email.com", month: "2026-11", language: "cs" });
+  const pdf = Buffer.from(await res.arrayBuffer());
+  assert.equal(res.status, 200);
+  assert.ok(pdf.length > 1000);
+  assert.equal(typeof tickets[0].name.cs, "string");
+});
+
+test("deletes trips of one user in a month, or everything in a month", async () => {
+  const { call, saved } = setup();
+  await call("POST", "/api/trips", trip());
+  await call("POST", "/api/trips", trip({ date: "2026-11-09" }));
+  await call("POST", "/api/trips", trip({ date: "2026-12-02" }));
+  await call("POST", "/api/trips", trip({ email: "jana@example.cz" }));
+  let res = await call("POST", "/api/trips/delete", { email: "johndoe@email.com", month: "2026-11" });
+  assert.equal((await res.json()).count, 2);
+  assert.equal(saved.length, 2);
+  res = await call("POST", "/api/trips/delete", { month: "2026-11" });
+  assert.equal((await res.json()).count, 1);
+  assert.deepEqual(saved.map((t) => t.month), ["2026-12"]);
+  assert.equal((await call("POST", "/api/trips/delete", { month: "2025-01" })).status, 404);
+  assert.equal((await call("POST", "/api/trips/delete", { month: "bad" })).status, 400);
+  assert.equal((await call("POST", "/api/trips/delete", { email: "", month: "2026-12" })).status, 400);
+});
+
+test("user list has the example users of both departments", () => {
+  const count = (d) => users.filter((u) => u.department === d).length;
+  assert.equal(count("Department of Health"), 5);
+  assert.equal(count("Department of Education"), 4);
+});
+
+test("delete endpoints require the password and fail closed without one", async () => {
+  const saved = [{ id: "1", month: "2026-12", email: "a@b.cz", date: "2026-12-01", createdAt: "x" }];
+  const store = { list: async () => [...saved], add: async () => {}, remove: async () => { saved.length = 0; } };
+  const make = (pw) => createHandler({ store, users, tickets, translations, getDeletePassword: () => pw });
+  const req = (path, header) => new Request("http://localhost" + path, {
+    method: "POST", headers: { "content-type": "application/json", ...(header ? { "x-delete-password": header } : {}) },
+    body: JSON.stringify({ month: "2026-12" }),
+  });
+  assert.equal((await make("secret")(req("/api/trips/delete"))).status, 401);
+  assert.equal((await make("secret")(req("/api/trips/delete", "wrong"))).status, 401);
+  assert.equal(saved.length, 1);
+  assert.equal((await make("secret")(req("/api/delete/login", "secret"))).status, 200);
+  assert.equal((await make("secret")(req("/api/delete/login", "nope"))).status, 401);
+  assert.equal((await make(undefined)(req("/api/trips/delete", "anything"))).status, 503);
+  assert.equal((await make("secret")(req("/api/trips/delete", "secret"))).status, 200);
+  assert.equal(saved.length, 0);
 });

@@ -56,6 +56,17 @@
         >
           Monthly report
         </button>
+        <button
+          class="tab"
+          id="department-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="department-panel"
+          data-panel="department-panel"
+          tabindex="-1"
+        >
+          Department summary
+        </button>
       </nav>
 
       <section
@@ -152,7 +163,13 @@
         </form>
       </section>
 
-      <section class="panel department-panel" id="department-panel" aria-labelledby="department-heading">
+      <section
+        class="panel department-panel"
+        id="department-panel"
+        role="tabpanel"
+        aria-labelledby="department-tab"
+        hidden
+      >
         <div class="panel-heading">
           <div>
             <p class="eyebrow" id="department-kicker">03 / DEPARTMENT EXPORT</p>
@@ -179,7 +196,7 @@
         </form>
       </section>
 
-      <section class="records-section" aria-labelledby="recent-heading">
+      <section class="records-section" id="records-section" aria-labelledby="recent-heading">
         <div class="records-heading">
           <div>
             <p class="eyebrow" id="archive-kicker">YOUR LOCAL ARCHIVE</p>

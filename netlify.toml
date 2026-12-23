@@ -9,3 +9,8 @@
   node_bundler = "esbuild"
 
 # Anything under /api/* is handled by netlify/functions/api.mjs (see its `config.path`).
+
+[[redirects]]
+  from = "/delete"
+  to = "/delete.html"
+  status = 200
